@@ -1,3 +1,5 @@
+from django.shortcuts import redirect
+from rest_framework.generics import get_object_or_404
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -15,7 +17,12 @@ def random_string(length=10):
 
 
 class ShortLinkView(APIView):
-    
+    def get(self, request, short_code):
+        shortlink = get_object_or_404(ShortLink, short_code=short_code)
+        shortlink.click_count += 1
+        shortlink.save()
+        return redirect(shortlink.original_url)
+
     def post(self, request):
         serializer = ShortLinkSerializer(data=request.data)
         if serializer.is_valid():
