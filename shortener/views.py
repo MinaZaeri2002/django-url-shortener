@@ -21,7 +21,7 @@ class ShortLinkView(APIView):
         shortlink = get_object_or_404(ShortLink, short_code=short_code)
         shortlink.click_count += 1
         shortlink.save()
-        return redirect(shortlink.original_url)
+        return Response({'original_url': shortlink.original_url})
 
     def post(self, request):
         serializer = ShortLinkSerializer(data=request.data)
@@ -30,7 +30,7 @@ class ShortLinkView(APIView):
             while ShortLink.objects.filter(short_code=code).exists():
                 code = random_string()
             shortlink = serializer.save(short_code=code)
-            return Response(ShortLinkSerializer(shortlink).data, status=status.HTTP_201_CREATED)
+            return Response(ShortLinkSerializer(shortlink, context={'request': request}).data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 

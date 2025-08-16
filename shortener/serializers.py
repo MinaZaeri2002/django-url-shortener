@@ -9,7 +9,7 @@ class ShortLinkSerializer(serializers.ModelSerializer):
         model = ShortLink
         fields = ['original_url', 'short_url']
 
-    def get_original_url(self, obj):
+    def get_short_url(self, obj):
         request = self.context.get('request')
         short_path = obj.short_code
-        return request.build_absolute_uri(f"/{short_path}")
+        return request.build_absolute_uri(f"/r/{short_path}")
